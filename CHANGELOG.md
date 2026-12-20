@@ -167,6 +167,8 @@ package and the command stay `autoxgb`.
   metrics (#239).
 - `ModelRegistry.register_model` and `promote_model` now reject unsupported stage
   names before registry metadata or model files are changed (#228).
+- `ModelRegistry.get_model` now returns `None` for an empty version, validates
+  stage names and matches both version and stage when both are supplied (#256).
 - Temporal forecast metrics, including `calculate_all`, raise `ValueError` when
   both the actual and predicted series are empty (#235).
 - `PerformanceMonitor` marks a batch whose metrics fail to compute as degraded and

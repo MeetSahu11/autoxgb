@@ -50,3 +50,31 @@ def test_valid_registration_and_promotion_stages(tmp_path, stage):
     assert registry.get_model(version=version)["stage"] == stage
     assert registry.promote_model(version, stage)
     assert registry.get_model(version=version)["stage"] == stage
+def test_get_model_with_empty_version_returns_none(tmp_path):
+    registry, model = make_registry(tmp_path)
+    registry.register_model(model)
+
+    assert registry.get_model(version="") is None
+
+
+def test_get_model_with_version_and_stage_checks_both(tmp_path):
+    registry, model = make_registry(tmp_path)
+    version = registry.register_model(model, stage="development")
+
+    assert registry.promote_model(version, "staging")
+
+    assert registry.get_model(
+        version=version, stage="staging"
+    ) is not None
+
+    assert registry.get_model(
+        version=version, stage="development"
+    ) is None
+
+
+def test_get_model_rejects_invalid_stage(tmp_path):
+    registry, model = make_registry(tmp_path)
+    registry.register_model(model)
+
+    with pytest.raises(ValueError, match="Production"):
+        registry.get_model(stage="Production")

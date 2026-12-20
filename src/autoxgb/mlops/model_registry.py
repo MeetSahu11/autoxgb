@@ -15,7 +15,6 @@ from typing import Any, Dict, Optional, Union
 
 import pandas as pd
 
-
 STAGES = ("development", "staging", "production")
 
 
@@ -32,7 +31,6 @@ class ModelRegistry:
     - Registration and versioning
     - Metadata tracking
     - Stage promotion (development, staging, production)
-    - Model comparison
 
     Args:
         registry_dir: Directory to store registry data
@@ -149,7 +147,7 @@ class ModelRegistry:
         version: Optional[str] = None,
         stage: Optional[str] = None,
     ) -> Optional[Dict[str, Any]]:
-        """Get model by version or stage.
+        """Get a model by version or stage.
 
         Args:
             version: Specific version to retrieve
@@ -158,24 +156,28 @@ class ModelRegistry:
         Returns:
             Model information dictionary or None
         """
-        if version:
-            for v in self.metadata["versions"]:
-                if v["version"] == version:
-                    return v
+        if stage is not None:
+            _validate_stage(stage)
+
+        if version is not None:
+            for model in self.metadata["versions"]:
+                if model["version"] == version:
+                    if stage is None or model.get("stage") == stage:
+                        return model
+                    return None
             return None
 
-        elif stage:
-            # Get latest model in stage
-            if stage in self.metadata["stages"] and self.metadata["stages"][stage]:
-                latest_version = self.metadata["stages"][stage][-1]
-                return self.get_model(version=latest_version)
+        if stage is not None:
+            stage_versions = self.metadata["stages"].get(stage, [])
+            if stage_versions:
+                latest_version = stage_versions[-1]
+                return self.get_model(version=latest_version, stage=stage)
             return None
 
-        else:
-            # Get latest version
-            if self.metadata["versions"]:
-                return self.metadata["versions"][-1]
-            return None
+        # Get latest version
+        if self.metadata["versions"]:
+            return self.metadata["versions"][-1]
+        return None
 
     def promote_model(
         self,
